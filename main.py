@@ -81,6 +81,7 @@ class RateLimitError(BinanceApiError):
 def load_settings() -> Settings:
     """Load configuration from the .env file and environment variables."""
 
+    # Keep secrets out of the codebase; .env is loaded locally at runtime.
     load_dotenv()
 
     def get_str(name: str, default: str = "") -> str:
@@ -209,6 +210,7 @@ def fetch_market_snapshots(session: requests.Session, settings: Settings) -> lis
             continue
 
         symbol = str(item.get("symbol", "")).upper()
+        # The bot only tracks Spot USDT pairs, so skip everything else.
         if not symbol.endswith(settings.quote_asset):
             continue
 
@@ -377,6 +379,7 @@ def run() -> int:
                 current_top = get_top_gainers(market_snapshots, settings.top_x)
             except RateLimitError as exc:
                 failure_streak += 1
+                # Back off instead of hammering Binance when rate limits kick in.
                 wait_seconds = exc.retry_after_seconds or min(
                     settings.max_backoff_seconds,
                     settings.poll_interval_seconds * (2 ** min(failure_streak, 6)),
@@ -401,11 +404,13 @@ def run() -> int:
             failure_streak = 0
 
             if previous_top is None:
+                # Seed the baseline on the first successful poll to avoid a false alert.
                 previous_top = current_top
                 log_top_list(current_top, settings.top_x, settings.quote_asset)
                 next_poll_time = cycle_started + settings.poll_interval_seconds
                 continue
 
+            # Only membership changes matter; rank swaps inside the same top list do not trigger email.
             change_set = detect_changes(previous_top, current_top)
             if change_set:
                 logging.info(

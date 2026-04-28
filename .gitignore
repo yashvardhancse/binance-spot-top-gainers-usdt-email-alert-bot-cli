@@ -1,0 +1,15 @@
+# Local secrets and virtual environments
+.env
+.venv/
+venv/
+
+# Python bytecode and caches
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Common log files
+*.log

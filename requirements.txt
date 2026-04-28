@@ -1,2 +1,9 @@
-python-dotenv>=1.0.1
-requests>=2.32.3
+# Runtime dependencies for the bot.
+# The upper bounds keep installs predictable for GitHub users and VPS deployments.
+python-dotenv>=1.0.1,<2.0.0
+requests>=2.32.3,<3.0.0
+
+# Optional local development tools. Uncomment the ones you want to install.
+# black>=24.8.0,<25.0.0
+# pytest>=8.3.0,<9.0.0
+# ruff>=0.6.0,<1.0.0
